@@ -1,43 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Relocation: table-sort-header-renderer was renamed to
+    multi-sort-header-renderer in 2.0.0. A project that asks for
+    com.raelity.jdk:table-sort-header-renderer:2.0.0 gets
+    multi-sort-header-renderer, and Maven warns with the new name.
+    Versions 1.x stay published under the old name.
+    Publish it with the same commands as multi-sort-header-renderer;
+    see PUBLISHING.md.
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.raelity.jdk</groupId>
     <artifactId>table-sort-header-renderer</artifactId>
-    <version>1.0.1</version>
-    <packaging>jar</packaging>
-    <name>JTable multi key sort header</name>
-    <properties>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
+    <version>2.0.0</version>
+    <packaging>pom</packaging>
+    <name>JTable multi key sort header (relocated)</name>
+    <description>
+        Relocated to com.raelity.jdk:multi-sort-header-renderer.
+    </description>
+    <url>https://github.com/errael/jdk-assist/tree/main/multi-sort-header-renderer</url>
 
+    <properties>
         <!-- Publish to Maven Central (Sonatype Central Portal) with njord -->
         <njord.version>0.10.0</njord.version>
         <!-- a settings.xml server id; its configuration names the publisher (sonatype-cp) -->
         <njord.publisher>sonatype-central-portal</njord.publisher>
         <njord.releaseUrl>njord:template:release-sca</njord.releaseUrl>
         <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
-        <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
-        <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
     </properties>
-
-    <description>
-        JTable multi key header.
-    </description>
-
-    <url>https://github.com/errael/jdk-assist/tree/main/table-sort-header-renderer</url>
 
     <scm>
         <url>https://github.com/errael/jdk-assist</url>
         <connection>scm:git:https://github.com/errael/jdk-assist.git</connection>
         <developerConnection>scm:git:git@github.com:errael/jdk-assist.git</developerConnection>
     </scm>
-
-    <issueManagement>
-        <system>GitHub</system>
-        <url>https://github.com/errael/jdk-assist/issues</url>
-    </issueManagement>
 
     <licenses>
         <license>
@@ -47,6 +44,30 @@
         </license>
     </licenses>
 
+    <developers>
+        <developer>
+            <name>Ernie Rael</name>
+            <email>errael@raelity.com</email>
+            <organization>Raelity Engineering</organization>
+            <organizationUrl>http://raelity.com</organizationUrl>
+        </developer>
+    </developers>
+
+    <distributionManagement>
+        <relocation>
+            <artifactId>multi-sort-header-renderer</artifactId>
+            <message>Renamed in 2.0.0; see the README for migration.</message>
+        </relocation>
+        <snapshotRepository>
+            <id>sonatype-central-portal</id>
+            <url>https://central.sonatype.com/repository/maven-snapshots</url>
+        </snapshotRepository>
+        <repository>
+            <id>sonatype-central-portal</id>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
+    </distributionManagement>
+
     <build>
         <extensions>
             <extension>
@@ -55,41 +76,6 @@
                 <version>${njord.version}</version>
             </extension>
         </extensions>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.frgaal</groupId>
-                        <artifactId>compiler-maven-plugin</artifactId>
-                        <version>21.0.0</version>
-                    </dependency>
-                </dependencies>
-                <configuration>
-                    <compilerId>frgaal</compilerId>
-                    <source>21</source>
-                    <target>1.8</target>
-                    <compilerArgs>
-                        <arg>-Xlint:deprecation</arg>
-                        <arg>--enable-preview</arg> <!--only needed when using preview language features-->
-                    </compilerArgs>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <version>3.2.0</version>
-                <configuration>
-                    <archive>
-                        <manifestEntries>
-                            <Multi-Release>true</Multi-Release>
-                        </manifestEntries>
-                    </archive>
-                </configuration>
-            </plugin>
-        </plugins>
         <pluginManagement>
             <plugins>
                 <plugin>
@@ -102,45 +88,6 @@
                     <artifactId>maven-deploy-plugin</artifactId>
                     <version>${maven-deploy-plugin.version}</version>
                 </plugin>
-                <!-- Required by Central: sources jar -->
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-source-plugin</artifactId>
-                    <version>${maven-source-plugin.version}</version>
-                    <executions>
-                        <execution>
-                            <id>attach-sources</id>
-                            <goals>
-                                <goal>jar-no-fork</goal>
-                            </goals>
-                        </execution>
-                    </executions>
-                </plugin>
-                <!-- Required by Central: javadoc jar -->
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-javadoc-plugin</artifactId>
-                    <version>${maven-javadoc-plugin.version}</version>
-                    <configuration>
-                        <!-- javadoc parses with the running JDK; records and switch
-                             expressions need 17. The default, from
-                             maven.compiler.source (11), fails. -->
-                        <source>17</source>
-                        <doclint>none</doclint>
-                        <failOnError>false</failOnError>
-                        <quiet>true</quiet>
-                    </configuration>
-                    <executions>
-                        <execution>
-                            <id>attach-javadocs</id>
-                            <phase>package</phase>
-                            <goals>
-                                <goal>jar</goal>
-                            </goals>
-                        </execution>
-                    </executions>
-                </plugin>
-                <!-- Required by Central: GPG signatures -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-gpg-plugin</artifactId>
@@ -159,22 +106,8 @@
         </pluginManagement>
     </build>
 
-    <!-- njord stages and publishes; see PUBLISHING.md.
-         The id selects the settings.xml server (Central Portal token). -->
-    <distributionManagement>
-        <snapshotRepository>
-            <id>sonatype-central-portal</id>
-            <url>https://central.sonatype.com/repository/maven-snapshots</url>
-        </snapshotRepository>
-        <repository>
-            <id>sonatype-central-portal</id>
-            <url>https://repo.maven.apache.org/maven2</url>
-        </repository>
-    </distributionManagement>
-
     <profiles>
         <profile>
-            <!-- generate sources and javadoc jars, and sign -->
             <id>release</id>
             <build>
                 <plugins>
@@ -188,32 +121,10 @@
                     </plugin>
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-source-plugin</artifactId>
-                    </plugin>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-javadoc-plugin</artifactId>
-                    </plugin>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-gpg-plugin</artifactId>
                     </plugin>
                 </plugins>
             </build>
         </profile>
     </profiles>
-
-    <organization>
-        <name>Raelity Engineering</name>
-        <url>http://raelity.com</url>
-    </organization>
-
-    <developers>
-        <developer>
-            <name>Ernie Rael</name>
-            <email>errael@raelity.com</email>
-            <organization>Raelity Engineering</organization>
-            <organizationUrl>http://raelity.com</organizationUrl>
-        </developer>
-    </developers>
 </project>
