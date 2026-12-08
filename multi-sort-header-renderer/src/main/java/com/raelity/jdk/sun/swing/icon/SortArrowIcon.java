@@ -34,7 +34,8 @@ import javax.swing.UIManager;
 import javax.swing.plaf.UIResource;
 
 /**
- * Sorting icon.
+ * Sorting icon: a small triangle, 17 x 7 pixels including padding.
+ * The triangle is filled, or, since 2.0.0, drawn as an outline (hollow).
  * From jdk-21/java.desktop/sun/swing/icon/SortArrowIcon 
  */
 @SuppressWarnings("serial") // JDK-implementation class
@@ -55,6 +56,9 @@ public class SortArrowIcon implements Icon, UIResource, Serializable {
     // this key.
     private String colorKey;
 
+    // Draw only the outline of the arrow
+    private boolean hollow;
+
     /**
      * Creates a <code>SortArrowIcon</code>.
      *
@@ -63,7 +67,21 @@ public class SortArrowIcon implements Icon, UIResource, Serializable {
      * @param color the color to render the icon
      */
     public SortArrowIcon(boolean ascending, Color color) {
+        this(ascending, color, false);
+    }
+
+    /**
+     * Creates a <code>SortArrowIcon</code>.
+     *
+     * @param ascending if true, icon respresenting ascending sort, otherwise
+     *        descending
+     * @param color the color to render the icon
+     * @param hollow if true, draw only the outline of the arrow
+     * @since 2.0.0
+     */
+    public SortArrowIcon(boolean ascending, Color color, boolean hollow) {
         this.ascending = ascending;
+        this.hollow = hollow;
         this.color = color;
         if (color == null) {
             throw new IllegalArgumentException();
@@ -78,38 +96,67 @@ public class SortArrowIcon implements Icon, UIResource, Serializable {
      * @param colorKey the key used to find color in UIManager
      */
     public SortArrowIcon(boolean ascending, String colorKey) {
+        this(ascending, colorKey, false);
+    }
+
+    /**
+     * Creates a <code>SortArrowIcon</code>.
+     *
+     * @param ascending if true, icon respresenting ascending sort, otherwise
+     *        descending
+     * @param colorKey the key used to find color in UIManager,
+     *        looked up each time the icon is painted
+     * @param hollow if true, draw only the outline of the arrow
+     * @since 2.0.0
+     */
+    public SortArrowIcon(boolean ascending, String colorKey, boolean hollow) {
         this.ascending = ascending;
+        this.hollow = hollow;
         this.colorKey = colorKey;
         if (colorKey == null) {
             throw new IllegalArgumentException();
         }
     }
 
+    /**
+     * Is the arrow drawn as an outline.
+     * @return true if hollow
+     * @since 2.0.0
+     */
+    public boolean isHollow() {
+        return hollow;
+    }
+
+    @Override
     public void paintIcon(Component c, Graphics g, int x, int y) {
-        g.setColor(getColor());
-        int startX = X_PADDING + x + ARROW_HEIGHT / 2;
-        if (ascending) {
-            int startY = y;
-            g.fillRect(startX, startY, 1, 1);
-            for (int line = 1; line < ARROW_HEIGHT; line++) {
-                g.fillRect(startX - line, startY + line,
-                           line + line + 1, 1);
-            }
+        Color color = getColor();
+        if (color == null) {
+            return;
         }
-        else {
-            int startY = y + ARROW_HEIGHT - 1;
-            g.fillRect(startX, startY, 1, 1);
-            for (int line = 1; line < ARROW_HEIGHT; line++) {
-                g.fillRect(startX - line, startY - line,
-                           line + line + 1, 1);
+        g.setColor(color);
+        int startX = X_PADDING + x + ARROW_HEIGHT / 2;
+        // Apex at startY, each following line one pixel wider on each side;
+        // the last line is the base of the triangle.
+        int startY = ascending ? y : y + ARROW_HEIGHT - 1;
+        int dir = ascending ? 1 : -1;
+        g.fillRect(startX, startY, 1, 1);
+        for (int line = 1; line < ARROW_HEIGHT; line++) {
+            int lineY = startY + dir * line;
+            if (hollow && line < ARROW_HEIGHT - 1) {
+                g.fillRect(startX - line, lineY, 1, 1);
+                g.fillRect(startX + line, lineY, 1, 1);
+            } else {
+                g.fillRect(startX - line, lineY, line + line + 1, 1);
             }
         }
     }
 
+    @Override
     public int getIconWidth() {
         return X_PADDING + ARROW_HEIGHT * 2;
     }
 
+    @Override
     public int getIconHeight() {
         return ARROW_HEIGHT + 2;
     }
